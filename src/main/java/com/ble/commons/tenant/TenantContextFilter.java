@@ -13,6 +13,7 @@ import jakarta.ws.rs.ext.Provider;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * JAX-RS filter that reads the X-Tenant-Id header and stores it in
@@ -42,9 +43,14 @@ public class TenantContextFilter implements ContainerRequestFilter {
     @ConfigProperty(name = "ble.commons.tenant.enforce-prefix", defaultValue = "v1/")
     String enforcePrefix;
 
+    /**
+     * Optional list — Quarkus 3.15 / SmallRye Config refuses to convert an
+     * empty {@code defaultValue=""} into an empty {@code List<String>}, so the
+     * property is modeled as {@link Optional} and consumers may omit it.
+     */
     @Inject
-    @ConfigProperty(name = "ble.commons.tenant.exempt-paths", defaultValue = "")
-    List<String> exemptPaths;
+    @ConfigProperty(name = "ble.commons.tenant.exempt-paths")
+    Optional<List<String>> exemptPaths;
 
     @Override
     public void filter(ContainerRequestContext ctx) {
@@ -56,15 +62,17 @@ public class TenantContextFilter implements ContainerRequestFilter {
             return;
         }
 
-        for (String exempt : exemptPaths) {
-            if (exempt == null || exempt.isBlank()) continue;
-            String e = exempt.startsWith("/") ? exempt : "/" + exempt;
-            if (normalizedPath.startsWith(e)) {
-                String optional = ctx.getHeaderString(TENANT_ID_HEADER);
-                if (optional != null && !optional.isBlank()) {
-                    tenantContext.setTenantId(optional);
+        if (exemptPaths.isPresent()) {
+            for (String exempt : exemptPaths.get()) {
+                if (exempt == null || exempt.isBlank()) continue;
+                String e = exempt.startsWith("/") ? exempt : "/" + exempt;
+                if (normalizedPath.startsWith(e)) {
+                    String optional = ctx.getHeaderString(TENANT_ID_HEADER);
+                    if (optional != null && !optional.isBlank()) {
+                        tenantContext.setTenantId(optional);
+                    }
+                    return;
                 }
-                return;
             }
         }
 
