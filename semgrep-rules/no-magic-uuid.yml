@@ -1,0 +1,40 @@
+rules:
+  - id: terrio-no-magic-uuid
+    languages:
+      - java
+      - generic
+    severity: WARNING
+    message: >
+      Magic UUID literal detected. Hardcoded sentinel UUIDs (the nil UUID
+      "00000000-0000-0000-0000-000000000000" or the bootstrap-tenant UUID
+      "00000000-0000-0000-0000-000000000001") MUST NOT appear in production
+      Java/Kotlin/TypeScript code. Reference the canonical constants in
+      com.ble.commons.uuid.MagicUuid (NIL_UUID, BOOTSTRAP_TENANT_UUID).
+      They are permitted ONLY in Flyway seed migrations (db/migration/V*.sql)
+      and test fixtures (src/test/**).
+      Reference: ADR-014 Magic UUID + Sprint delta closure (2026-05-02);
+      shipped from terrio-platform-commons (Task K1, 2026-05-04).
+    metadata:
+      category: maintainability
+      owasp: "A04:2021 - Insecure Design"
+      sprint-delta: "Recommendation C / ADR-014"
+      shipped-by: "terrio-platform-commons (Task K1)"
+      author: terrio-platform
+    paths:
+      exclude:
+        - "**/db/migration/*.sql"
+        - "**/src/test/**"
+        - "**/test/**"
+        - "**/__tests__/**"
+        - "**/*Test.java"
+        - "**/*IT.java"
+        - "**/*.test.ts"
+        - "**/*.test.tsx"
+        - "**/*.spec.ts"
+        - "**/*.spec.tsx"
+        - "**/test-data/**"
+        - "**/fixtures/**"
+        # Canonical constants file: the only production location allowed to
+        # carry these literals (Task K1, terrio-platform-commons).
+        - "**/com/ble/commons/uuid/MagicUuid.java"
+    pattern-regex: "00000000-0000-0000-0000-00000000000[01]"
