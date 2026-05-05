@@ -1,0 +1,29 @@
+{
+  "service": "terrio-platform-commons",
+  "generated_at": "2026-05-05",
+  "instructions": {
+    "covered": 180,
+    "missed": 486,
+    "pct": 27.03
+  },
+  "branches": {
+    "covered": 9,
+    "missed": 67,
+    "pct": 11.84
+  },
+  "lines": {
+    "covered": 26,
+    "missed": 135,
+    "pct": 16.15
+  },
+  "methods": {
+    "covered": 18,
+    "missed": 36,
+    "pct": 33.33
+  },
+  "classes": {
+    "total": 19,
+    "uncovered": 12,
+    "covered_pct": 36.84
+  }
+}
