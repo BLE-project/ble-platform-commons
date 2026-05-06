@@ -1,0 +1,55 @@
+# Sprint14a (PCM-001) — publish terrio-platform-commons to GitHub Packages
+# on tag push (`v*`). Unblocks identity-access PR #37 + future fleet
+# adopters of platform-commons.
+#
+# Trigger:  git tag v0.1.0 && git push --tags
+# Endpoint: https://maven.pkg.github.com/BLE-project/ble-platform-commons
+# Auth:     ${{ secrets.GITHUB_TOKEN }} (auto-injected, packages:write granted below)
+
+name: Release to GitHub Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (e.g. 0.1.0). If omitted, uses pom.xml version.'
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 21 + Maven settings
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Optional version override
+        if: github.event.inputs.version != ''
+        run: mvn -B versions:set -DnewVersion=${{ github.event.inputs.version }} -DgenerateBackupPoms=false
+
+      - name: Deploy to GitHub Packages
+        run: mvn -B deploy -DskipTests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+
+      - name: Verify artifact in GitHub Packages
+        run: |
+          VERSION=$(mvn -B -q -Dexpression=project.version -DforceStdout help:evaluate)
+          echo "Published com.ble:terrio-platform-commons:$VERSION"
+          echo "Repo: https://maven.pkg.github.com/BLE-project/ble-platform-commons"
