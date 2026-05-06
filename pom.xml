@@ -25,7 +25,7 @@
     <repository>
       <id>github</id>
       <name>GitHub BLE-project Apache Maven Packages</name>
-      <url>https://maven.pkg.github.com/BLE-project/terrio-platform-commons</url>
+      <url>https://maven.pkg.github.com/BLE-project/ble-platform-commons</url>
     </repository>
   </distributionManagement>
 
