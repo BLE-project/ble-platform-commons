@@ -14,8 +14,9 @@
   <description>Shared cross-cutting Quarkus library: ApiError, pagination, correlation ID, tenant context, RLS binder, SLO metrics base. Sprint gamma deliverable.</description>
 
   <properties>
-    <quarkus.platform.version>3.15.3.1</quarkus.platform.version>
+    <quarkus.platform.version>3.15.7</quarkus.platform.version>
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
+    <netty.bom.version>4.1.133.Final</netty.bom.version>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <surefire.version>3.2.5</surefire.version>
@@ -31,6 +32,16 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- Netty BOM 4.1.133.Final — declared BEFORE quarkus-bom (Maven BOM
+           first-declaration-wins). Covers CVE-2026-39852/-42198/-42579/-42583
+           plus earlier Netty CVE (request-smuggling, HTTP/2 DDoS, SslHandler crash). -->
+      <dependency>
+        <groupId>io.netty</groupId>
+        <artifactId>netty-bom</artifactId>
+        <version>${netty.bom.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
       <dependency>
         <groupId>${quarkus.platform.group-id}</groupId>
         <artifactId>quarkus-bom</artifactId>
