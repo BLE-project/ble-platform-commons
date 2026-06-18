@@ -14,6 +14,14 @@
   <description>Shared cross-cutting Quarkus library: ApiError, pagination, correlation ID, tenant context, RLS binder, SLO metrics base. Sprint gamma deliverable.</description>
 
   <properties>
+    <!-- S6813 (field @Inject) — idiomatic CDI/Quarkus dependency injection,
+         container-managed lifecycle. Suppressed fleet-wide as an idiom, not a
+         reliability defect. Declared in pom <properties> so `mvn sonar:sonar`
+         honours it: the Maven scanner reads pom properties, NOT
+         sonar-project.properties. -->
+    <sonar.issue.ignore.multicriteria>e1</sonar.issue.ignore.multicriteria>
+    <sonar.issue.ignore.multicriteria.e1.ruleKey>java:S6813</sonar.issue.ignore.multicriteria.e1.ruleKey>
+    <sonar.issue.ignore.multicriteria.e1.resourceKey>**/*.java</sonar.issue.ignore.multicriteria.e1.resourceKey>
     <quarkus.platform.version>3.15.7</quarkus.platform.version>
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
     <netty.bom.version>4.1.133.Final</netty.bom.version>
