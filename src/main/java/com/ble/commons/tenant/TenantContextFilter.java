@@ -1,6 +1,7 @@
 package com.ble.commons.tenant;
 
 import com.ble.commons.api.ApiError;
+import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -32,6 +33,11 @@ import java.util.Optional;
 @Provider
 @ApplicationScoped
 @Priority(Priorities.AUTHENTICATION)
+// Task #356 — opt-out gate for partial adopters that only want one commons class
+// (e.g. ConsumerIdPseudonymiser) and have their own request filters. Default-on
+// (enableIfMissing=true) preserves behaviour for existing adopters (identity-access).
+// Disable with: ble.commons.providers.enabled=false
+@IfBuildProperty(name = "ble.commons.providers.enabled", stringValue = "true", enableIfMissing = true)
 public class TenantContextFilter implements ContainerRequestFilter {
 
     public static final String TENANT_ID_HEADER = "X-Tenant-Id";
