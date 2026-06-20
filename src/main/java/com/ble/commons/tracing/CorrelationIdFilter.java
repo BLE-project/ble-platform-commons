@@ -1,5 +1,6 @@
 package com.ble.commons.tracing;
 
+import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
 import jakarta.ws.rs.container.ContainerResponseContext;
@@ -24,6 +25,9 @@ import java.util.UUID;
  * under Sprint gamma.
  */
 @Provider
+// Task #356 — opt-out gate (see TenantContextFilter). Default-on.
+// Disable with: ble.commons.providers.enabled=false
+@IfBuildProperty(name = "ble.commons.providers.enabled", stringValue = "true", enableIfMissing = true)
 public class CorrelationIdFilter implements ContainerRequestFilter, ContainerResponseFilter {
 
     public static final String REQUEST_ID_HEADER = "X-Request-Id";
